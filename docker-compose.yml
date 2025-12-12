@@ -1,0 +1,48 @@
+# docker-compose.yml
+# For local development and testing
+
+version: '3.8'
+
+services:
+  bot:
+    build: .
+    container_name: business-alerts-bot
+    restart: unless-stopped
+    
+    environment:
+      - TELEGRAM_TOKEN=${TELEGRAM_TOKEN}
+      - APIFY_TOKEN=${APIFY_TOKEN}
+      - DATABASE_URL=sqlite:////app/data/bot.db
+      - LOG_LEVEL=${LOG_LEVEL:-INFO}
+      - CACHE_TTL_SECONDS=21600
+    
+    volumes:
+      # Mount database directory for persistence
+      - ./data:/app/data
+      # Mount code for development (hot reload)
+      - .:/app
+    
+    # Optional: If you want to use PostgreSQL locally
+    # depends_on:
+    #   - postgres
+  
+  # Optional: PostgreSQL for local development
+  # Uncomment to use PostgreSQL instead of SQLite
+  # postgres:
+  #   image: postgres:15-alpine
+  #   container_name: bot-postgres
+  #   restart: unless-stopped
+  #   
+  #   environment:
+  #     POSTGRES_USER: botuser
+  #     POSTGRES_PASSWORD: botpass
+  #     POSTGRES_DB: botdb
+  #   
+  #   volumes:
+  #     - postgres_data:/var/lib/postgresql/data
+  #   
+  #   ports:
+  #     - "5432:5432"
+
+# volumes:
+#   postgres_data:

@@ -1,0 +1,62 @@
+# render.yaml - Render Blueprint for automatic deployment
+# See: https://render.com/docs/blueprint-spec
+
+services:
+  - type: web
+    name: business-alerts-bot
+    env: docker
+    plan: free  # Change to 'starter' or 'standard' for production
+    healthCheckPath: /  # Note: Bot doesn't have HTTP endpoint by default
+    
+    # Auto-deploy on push to main branch
+    autoDeploy: true
+    
+    # Environment variables
+    envVars:
+      - key: TELEGRAM_TOKEN
+        sync: false  # Must be set manually in Render dashboard
+      
+      - key: APIFY_TOKEN
+        sync: false  # Optional: Set manually if using real data
+      
+      - key: DATABASE_URL
+        value: sqlite:////app/data/bot.db
+      
+      - key: CACHE_TTL_SECONDS
+        value: 21600
+      
+      - key: LOG_LEVEL
+        value: INFO
+      
+      - key: PYTHONUNBUFFERED
+        value: 1
+    
+    # Persistent disk for database (optional but recommended)
+    # Uncomment for production use
+    # disk:
+    #   name: bot-data
+    #   mountPath: /app/data
+    #   sizeGB: 1
+
+# Alternative: Background Worker (recommended for bots)
+# Uncomment this and comment out the 'web' service above
+# - type: worker
+#   name: business-alerts-bot
+#   env: docker
+#   plan: free
+#   autoDeploy: true
+#   
+#   envVars:
+#     - key: TELEGRAM_TOKEN
+#       sync: false
+#     - key: APIFY_TOKEN
+#       sync: false
+#     - key: DATABASE_URL
+#       value: sqlite:////app/data/bot.db
+#     - key: LOG_LEVEL
+#       value: INFO
+#   
+#   disk:
+#     name: bot-data
+#     mountPath: /app/data
+#     sizeGB: 1
